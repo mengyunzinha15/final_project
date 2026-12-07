@@ -107,6 +107,27 @@ def exercises_page():
         words=words
     )
 
+@app.route("/conversation")
+def conversation_page():
+    language = request.args.get("language", "english")
+
+    language_names = {
+        "english": "English",
+        "portuguese": "Portuguese",
+        "french": "French",
+        "spanish": "Spanish",
+        "mandarin": "Mandarin Chinese",
+        "japanese": "Japanese",
+        "german": "German"
+    }
+
+    selected_language = language_names.get(language, "Language")
+
+    return render_template(
+        "conversation.html",
+        language=selected_language,
+        language_code=language
+    )
 
 if __name__ == "__main__":
     app.run(debug=True)

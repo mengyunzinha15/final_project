@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bloomly | Conversation Practice</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .conversation-page {
+            max-width: 850px;
+            margin: 40px auto;
+            padding: 25px;
+        }
+
+        .chat-box {
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 25px;
+            min-height: 350px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.06);
+        }
+
+        .message {
+            padding: 13px 17px;
+            border-radius: 15px;
+            margin: 15px 0;
+            max-width: 75%;
+            line-height: 1.5;
+        }
+
+        .bloomly-message {
+            background: #e8efe5;
+            color: #405744;
+        }
+
+        .user-message {
+            background: #718b72;
+            color: white;
+            margin-left: auto;
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 14px;
+            border: 1px solid #d5dfd2;
+            border-radius: 12px;
+            font-size: 15px;
+        }
+
+        .chat-input button {
+            background: #718b72;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 22px;
+            cursor: pointer;
+        }
+
+        .topics {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .topic {
+            background: #e8efe5;
+            color: #405744;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .vocabulary-box {
+            background: #f1f5ef;
+            padding: 18px;
+            border-radius: 14px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="conversation-page">
+
+    <h1>Conversation Practice 🌿</h1>
+    <p>Practice your {{ language }} with Bloomly!</p>
+
+    <h3>Choose a conversation topic</h3>
+
+    <div class="topics">
+        <button class="topic" onclick="startTopic('Introducing yourself')">👋 Introductions</button>
+        <button class="topic" onclick="startTopic('Daily routines')">☀️ Daily routines</button>
+        <button class="topic" onclick="startTopic('Food and hobbies')">🍓 Food & hobbies</button>
+        <button class="topic" onclick="startTopic('Travel')">✈️ Travel</button>
+        <button class="topic" onclick="startTopic('School and friends')">📚 School & friends</button>
+    </div>
+
+    <div class="chat-box">
+
+        <div id="messages">
+            <div class="message bloomly-message">
+                Hi! I'm Bloomly 🌱 Let's practice {{ language }} together!
+                Choose a topic to get started.
+            </div>
+        </div>
+
+        <div class="chat-input">
+            <input type="text" id="userInput" placeholder="Write your response...">
+            <button onclick="sendMessage()">Send</button>
+        </div>
+
+    </div>
+
+    <div class="vocabulary-box">
+        <h3>📖 Helpful vocabulary</h3>
+        <div id="vocabulary">
+            <p>Choose a topic to discover useful words!</p>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const language = "{{ language }}";
+
+    const questions = {
+        "Introducing yourself": "What's your name?",
+        "Daily routines": "What time do you usually wake up?",
+        "Food and hobbies": "What's your favorite food?",
+        "Travel": "Where would you like to travel?",
+        "School and friends": "What's your favorite subject at school?"
+    };
+
+    function addMessage(text, sender) {
+        const messages = document.getElementById("messages");
+        const message = document.createElement("div");
+
+        message.className = "message " + sender;
+        message.textContent = text;
+
+        messages.appendChild(message);
+        messages.scrollTop = messages.scrollHeight;
+    }
+
+    function startTopic(topic) {
+        document.getElementById("messages").innerHTML = "";
+
+        addMessage("Great choice! Let's talk about " + topic + ". 🌿", "bloomly-message");
+
+        setTimeout(() => {
+            addMessage(questions[topic], "bloomly-message");
+        }, 400);
+    }
+
+    function sendMessage() {
+        const input = document.getElementById("userInput");
+        const text = input.value.trim();
+
+        if (!text) return;
+
+        addMessage(text, "user-message");
+        input.value = "";
+
+        setTimeout(() => {
+            addMessage("That's interesting! Can you tell me a little more?", "bloomly-message");
+        }, 600);
+    }
+
+    document.getElementById("userInput").addEventListener("keypress", function(event) {
+        if (event.key === "Enter") {
+            sendMessage();
+        }
+    });
+</script>
+
+</body>
+</html>
