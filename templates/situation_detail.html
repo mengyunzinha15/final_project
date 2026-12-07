@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ situation.title }} | Bloomly</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <header>
+        <nav class="navbar">
+            <h2 class="logo">Bloomly.</h2>
+            <a href="/situations" class="back-link">Back to Situations</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="learning-hero">
+            <p class="subtitle">LEARN THROUGH EVERYDAY LIFE</p>
+
+            <h1>{{ situation.title }}</h1>
+
+            <p>{{ situation.description }}</p>
+        </section>
+
+        <section class="learning-options">
+            <article class="feature-card">
+                <h3>📚 Learn Useful Words</h3>
+                <p>Discover vocabulary related to this situation.</p>
+            </article>
+
+            <article class="feature-card">
+                <h3>💬 Practice a Conversation</h3>
+                <p>Learn how to communicate in this situation.</p>
+            </article>
+
+            <article class="feature-card">
+                <h3>✏️ Test Your Knowledge</h3>
+                <p>Complete exercises to check what you learned.</p>
+            </article>
+        </section>
+    </main>
+
+    <footer>
+        <p>Bloomly © 2026 | Learn without boundaries.</p>
+    </footer>
+
+</body>
+</html>

@@ -129,6 +129,51 @@ def conversation_page():
         language_code=language
     )
 
+situations = {
+    "restaurant": {
+        "title": "At the Restaurant",
+        "description": "Learn how to order food and talk to waiters."
+    },
+    "hospital": {
+        "title": "At the Hospital",
+        "description": "Learn useful expressions when visiting a doctor."
+    },
+    "home": {
+        "title": "At Home",
+        "description": "Practice everyday conversations at home."
+    },
+    "school": {
+        "title": "At School",
+        "description": "Practice talking to classmates and teachers."
+    },
+    "shopping": {
+        "title": "Shopping",
+        "description": "Learn how to ask about prices and buy things."
+    },
+    "travel": {
+        "title": "Traveling",
+        "description": "Practice asking for directions and information."
+    }
+}
+
+
+@app.route("/situations")
+def situations_page():
+    return render_template("situations.html")
+
+
+@app.route("/situations/<situation>")
+def situation_detail(situation):
+    selected = situations.get(situation)
+
+    if selected is None:
+        return "Situation not found", 404
+
+    return render_template(
+        "situation_detail.html",
+        situation=selected
+    )
+
 if __name__ == "__main__":
     app.run(debug=True)
 
