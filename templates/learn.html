@@ -38,20 +38,29 @@
 
         <section class="learning-options">
 
-            <article class="feature-card">
-                <h3>📚 Vocabulary</h3>
-                <p>Discover new words and their meanings.</p>
-            </article>
+            <a href="{{ url_for('vocabulary_page', language=language_code) }}"
+   class="feature-card vocabulary-link">
 
-            <article class="feature-card">
-                <h3>🗣️ Pronunciation</h3>
-                <p>Practice how words are pronounced.</p>
-            </article>
+    <h3>📚 Vocabulary</h3>
+    <p>Discover new words and their meanings.</p>
 
-            <article class="feature-card">
-                <h3>✏️ Exercises</h3>
-                <p>Test your knowledge with interactive activities.</p>
-            </article>
+</a>
+
+            <a href="{{ url_for('pronunciation_page', language=language_code) }}"
+   class="feature-card vocabulary-link">
+
+    <h3>🗣️ Pronunciation</h3>
+    <p>Practice how words are pronounced.</p>
+
+</a>
+
+            <a href="{{ url_for('exercises_page', language=language_code) }}"
+   class="feature-card vocabulary-link">
+
+    <h3>✏️ Exercises</h3>
+    <p>Test your knowledge with interactive quizzes.</p>
+
+</a>
 
             <article class="feature-card">
                 <h3>💬 Conversations</h3>
@@ -59,7 +68,7 @@
             </article>
 
         </section>
-
+        
     </main>
 
     <footer>

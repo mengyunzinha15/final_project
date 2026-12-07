@@ -1,0 +1,214 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exercises | Bloomly</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <header>
+        <nav class="navbar">
+            <h2 class="logo">Bloomly 🌱</h2>
+            <a href="{{ url_for('learn', language=language_code) }}" class="back-link">
+                Back to Dashboard
+            </a>
+        </nav>
+    </header>
+
+    <main>
+
+        <section class="learning-hero">
+            <p class="subtitle">TEST YOUR KNOWLEDGE</p>
+            <h1>{{ language }} Exercises</h1>
+            <p>Practice what you've learned and see how much you know!</p>
+        </section>
+
+        <section class="learning-options" style="display: flex; justify-content: center; width: 100%; padding: 50px 20px; box-sizing: border-box;">
+
+            <article class="feature-card" style="width: 90%; max-width: 1000px; min-height: 450px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; padding: 50px;">
+
+                <p class="subtitle">VOCABULARY QUIZ</p>
+
+                <div id="quiz" style="width: 100%;">
+
+                    <p id="progress"></p>
+
+                    <h2 id="question" style="font-size: 36px; margin: 40px 0;"></h2>
+
+                    <div id="options" style="display: flex; flex-direction: column; gap: 15px; max-width: 500px; margin: auto;">
+                    </div>
+
+                    <p id="feedback" style="font-size: 20px; margin-top: 25px;"></p>
+
+                    <button id="nextButton" onclick="nextQuestion()" style="display: none; margin-top: 20px;">
+                        Next Question →
+                    </button>
+
+                </div>
+
+                <div id="results" style="display: none; width: 100%;">
+                    <h2 style="font-size: 40px;">Quiz Completed! 🌱</h2>
+                    <p id="finalScore" style="font-size: 26px;"></p>
+                    <button onclick="restartQuiz()">Try Again</button>
+                </div>
+
+            </article>
+
+        </section>
+
+        <script>
+            const words = [
+                {% for word in words %}
+                {
+                    word: {{ word.word | tojson }},
+                    translation: {{ word.translation | tojson }}
+                },
+                {% endfor %}
+            ];
+
+            let questions = [];
+            let currentIndex = 0;
+            let score = 0;
+
+            function shuffleArray(array) {
+                return array.sort(() => Math.random() - 0.5);
+            }
+
+            function prepareQuestions() {
+                questions = words.map((item, index) => {
+                    let wrongAnswers = words
+                        .filter((word, i) => i !== index)
+                        .map(word => word.translation);
+
+                    shuffleArray(wrongAnswers);
+
+                    let options = [
+                        item.translation,
+                        ...wrongAnswers.slice(0, 3)
+                    ];
+
+                    shuffleArray(options);
+
+                    return {
+                        word: item.word,
+                        answer: item.translation,
+                        options: options
+                    };
+                });
+            }
+
+            function displayQuestion() {
+                if (currentIndex >= questions.length) {
+                    showResults();
+                    return;
+                }
+
+                const question = questions[currentIndex];
+
+                document.getElementById("progress").textContent =
+                    "Question " + (currentIndex + 1) + " of " + questions.length;
+
+                document.getElementById("question").textContent =
+                    "What does \"" + question.word + "\" mean?";
+
+                document.getElementById("feedback").textContent = "";
+                document.getElementById("nextButton").style.display = "none";
+
+                const optionsContainer = document.getElementById("options");
+                optionsContainer.innerHTML = "";
+
+                question.options.forEach(option => {
+                    const button = document.createElement("button");
+
+                    button.textContent = option;
+                    button.style.width = "100%";
+                    button.style.padding = "15px";
+                    button.style.cursor = "pointer";
+
+                    button.onclick = () => checkAnswer(option, button);
+
+                    optionsContainer.appendChild(button);
+                });
+            }
+
+            function checkAnswer(selected, selectedButton) {
+                const question = questions[currentIndex];
+                const buttons = document.querySelectorAll("#options button");
+
+                buttons.forEach(button => {
+                    button.disabled = true;
+                    button.style.cursor = "default";
+                });
+
+                const feedback = document.getElementById("feedback");
+
+                if (selected === question.answer) {
+                    score++;
+                    feedback.textContent = "Correct! Great job! 🌱";
+                    feedback.style.color = "#527B5A";
+                    selectedButton.style.backgroundColor = "#E8F0E3";
+                } else {
+                    feedback.textContent =
+                        "Not quite! The correct answer is " + question.answer + ".";
+                    feedback.style.color = "#B45B5B";
+                    selectedButton.style.backgroundColor = "#F8E5E5";
+
+                    buttons.forEach(button => {
+                        if (button.textContent === question.answer) {
+                            button.style.backgroundColor = "#E8F0E3";
+                        }
+                    });
+                }
+
+                document.getElementById("nextButton").style.display = "inline-block";
+
+                if (currentIndex === questions.length - 1) {
+                    document.getElementById("nextButton").textContent = "See My Score →";
+                }
+            }
+
+            function nextQuestion() {
+                currentIndex++;
+                displayQuestion();
+            }
+
+            function showResults() {
+                document.getElementById("quiz").style.display = "none";
+                document.getElementById("results").style.display = "block";
+
+                document.getElementById("finalScore").textContent =
+                    "You got " + score + " out of " + questions.length + " correct!";
+            }
+
+            function restartQuiz() {
+                currentIndex = 0;
+                score = 0;
+
+                prepareQuestions();
+
+                document.getElementById("quiz").style.display = "block";
+                document.getElementById("results").style.display = "none";
+                document.getElementById("nextButton").textContent = "Next Question →";
+
+                displayQuestion();
+            }
+
+            if (words.length > 0) {
+                prepareQuestions();
+                displayQuestion();
+            }
+        </script>
+
+    </main>
+
+    <footer>
+        <p>Bloomly © 2026 | Grow a little every day.</p>
+    </footer>
+
+</body>
+</html>
