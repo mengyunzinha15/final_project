@@ -269,3 +269,57 @@ footer {
         grid-template-columns: 1fr;
     }
 }
+
+/* My Progress - Learning Garden */
+
+.progress-garden {
+    max-width: 550px;
+    margin: 35px auto;
+    padding: 35px 25px;
+    background: #f1f5ed;
+    border: 1px solid #dce6d7;
+    border-radius: 22px;
+    text-align: center;
+}
+
+#plant-stage {
+    font-size: 85px;
+    margin: 20px 0;
+}
+
+#plant-name {
+    color: #40533e;
+    font-size: 25px;
+}
+
+#progress-message {
+    color: #71816d;
+    margin: 15px 0;
+}
+
+#activity-count {
+    color: #40533e;
+    margin: 25px 0 15px;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 14px;
+    background: #dce6d7;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+#progress-fill {
+    width: 0%;
+    height: 100%;
+    background: #71866b;
+    border-radius: 20px;
+    transition: width 0.5s ease;
+}
+
+#progress-percentage {
+    color: #71816d;
+    font-size: 14px;
+    margin-top: 12px;
+}

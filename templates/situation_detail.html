@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -8,6 +9,191 @@
     <title>{{ situation.title }} | Bloomly</title>
 
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .activity-tabs {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 30px 0;
+        }
+
+        .activity-tabs button {
+            padding: 13px 20px;
+            border: 1px solid #cbd8c5;
+            border-radius: 12px;
+            background: white;
+            color: #40533e;
+            cursor: pointer;
+        }
+
+        .activity-tabs button.active {
+            background: #71866b;
+            color: white;
+        }
+
+        .activity-panel {
+            display: none;
+            padding: 30px 15px;
+            text-align: center;
+        }
+
+        .activity-panel.active {
+            display: block;
+        }
+
+        .flashcard {
+            width: min(90vw, 420px);
+            height: 280px;
+            margin: 35px auto;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .flashcard-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+
+        .flashcard.flipped .flashcard-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flashcard-front,
+        .flashcard-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            background: #e8eee3;
+            color: #40533e;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            box-sizing: border-box;
+            box-shadow: 0 5px 15px #00000012;
+        }
+
+        .flashcard-back {
+            transform: rotateY(180deg);
+            background: #71866b;
+            color: white;
+        }
+
+        .card-navigation {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .card-navigation button,
+        .next-button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            background: #71866b;
+            color: white;
+            cursor: pointer;
+        }
+
+        .next-button {
+            margin-top: 20px;
+        }
+
+        .phone {
+            max-width: 350px;
+            margin: 30px auto;
+            padding: 12px;
+            border: 7px solid #303b35;
+            border-radius: 35px;
+            background: #f1f5ef;
+            box-shadow: 0 8px 25px #00000018;
+        }
+
+        .phone-header {
+            background: #71866b;
+            color: white;
+            padding: 17px;
+            border-radius: 20px 20px 0 0;
+            text-align: left;
+        }
+
+        .chat-area {
+            min-height: 330px;
+            padding: 15px 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            text-align: left;
+        }
+
+        .chat-message {
+            max-width: 80%;
+            padding: 11px 14px;
+            border-radius: 15px;
+            background: white;
+            color: #344337;
+            align-self: flex-start;
+            box-shadow: 0 2px 5px #00000010;
+        }
+
+        .chat-message.you {
+            align-self: flex-end;
+            background: #dcebd4;
+        }
+
+        .chat-message small {
+            display: block;
+            font-size: 11px;
+            margin-bottom: 4px;
+            opacity: 0.7;
+        }
+
+        .quiz-question {
+            max-width: 550px;
+            margin: 20px auto;
+            padding: 25px;
+            background: #f4f7f1;
+            border-radius: 15px;
+            text-align: left;
+        }
+
+        .quiz-option {
+            display: block;
+            padding: 13px;
+            margin: 10px 0;
+            border: 1px solid #d4dfcf;
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+        }
+
+        .quiz-option:has(input:checked) {
+            background: #e8eee3;
+            border-color: #71866b;
+        }
+
+        .quiz-option input {
+            margin-right: 10px;
+        }
+
+        #quiz-result {
+            margin: 20px;
+            color: #526c4d;
+        }
+
+        .activity-heading {
+            color: #40533e;
+        }
+    </style>
 </head>
 
 <body>
@@ -20,35 +206,290 @@
     </header>
 
     <main>
+
         <section class="learning-hero">
             <p class="subtitle">LEARN THROUGH EVERYDAY LIFE</p>
-
             <h1>{{ situation.title }}</h1>
-
             <p>{{ situation.description }}</p>
         </section>
 
-        <section class="learning-options">
-            <article class="feature-card">
-                <h3>📚 Learn Useful Words</h3>
-                <p>Discover vocabulary related to this situation.</p>
-            </article>
+        <!-- Activity Options -->
+        <div class="activity-tabs">
 
-            <article class="feature-card">
-                <h3>💬 Practice a Conversation</h3>
-                <p>Learn how to communicate in this situation.</p>
-            </article>
+            <button class="active" onclick="showActivity('vocabulary', this)">
+                📚 Vocabulary
+            </button>
 
-            <article class="feature-card">
-                <h3>✏️ Test Your Knowledge</h3>
-                <p>Complete exercises to check what you learned.</p>
-            </article>
+            <button onclick="showActivity('conversation', this)">
+                💬 Conversation
+            </button>
+
+            <button onclick="showActivity('quiz', this)">
+                ✏️ Quiz
+            </button>
+
+        </div>
+
+        <!-- Vocabulary -->
+        <section id="vocabulary" class="activity-panel active">
+
+            <h2 class="activity-heading">Learn Useful Words</h2>
+            <p>Click the flashcard to reveal its meaning!</p>
+
+            <div class="flashcard" id="flashcard" onclick="flipCard()">
+
+                <div class="flashcard-inner">
+
+                    <div class="flashcard-front">
+                        <p>WORD</p>
+                        <h2 id="card-word"></h2>
+                        <small>Click to flip</small>
+                    </div>
+
+                    <div class="flashcard-back">
+                        <p>MEANING</p>
+                        <h3 id="card-meaning"></h3>
+                        <small>Click to flip back</small>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="card-navigation">
+                <button onclick="previousCard()">Previous</button>
+                <span id="card-counter"></span>
+                <button onclick="nextCard()">Next</button>
+            </div>
+
+            <button class="next-button" onclick="completeActivity('Vocabulary')">
+                Mark Vocabulary as Completed ✓
+            </button>
+
         </section>
+
+        <!-- Conversation -->
+        <section id="conversation" class="activity-panel">
+
+            <h2 class="activity-heading">Practice a Conversation</h2>
+            <p>Read the messages and practice speaking!</p>
+
+            <div class="phone">
+
+                <div class="phone-header">
+                    <strong>Bloomly Practice</strong>
+                    <br>
+                    <small>Online</small>
+                </div>
+
+                <div class="chat-area">
+
+                    {% for line in situation.conversation %}
+
+                    <div class="chat-message {% if line.speaker == 'You' %}you{% endif %}">
+
+                        <small>{{ line.speaker }}</small>
+
+                        {{ line.text }}
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+            <button class="next-button" onclick="completeActivity('Conversation')">
+                Mark Conversation as Completed ✓
+            </button>
+
+        </section>
+
+        <!-- Quiz -->
+        <section id="quiz" class="activity-panel">
+
+            <h2 class="activity-heading">Test Your Knowledge</h2>
+            <p>Choose one answer for each question.</p>
+
+            <div id="quiz-container"></div>
+
+            <button
+                id="next-question"
+                class="next-button"
+                onclick="nextQuestion()">
+                Next Question
+            </button>
+
+            <h3 id="quiz-result"></h3>
+
+        </section>
+
     </main>
 
     <footer>
         <p>Bloomly © 2026 | Learn without boundaries.</p>
     </footer>
+
+    <script>
+
+        // Save completed activities
+        function completeActivity(activity) {
+
+            const situation = {{ situation.title | tojson }};
+            const activityKey = situation + " - " + activity;
+
+            let completed = JSON.parse(
+                localStorage.getItem("bloomly_completed") || "[]"
+            );
+
+            if (!completed.includes(activityKey)) {
+
+                completed.push(activityKey);
+
+                localStorage.setItem(
+                    "bloomly_completed",
+                    JSON.stringify(completed)
+                );
+
+            }
+
+            alert("Great job! Your progress has been saved 🌱");
+
+        }
+
+
+        // Activity navigation
+        function showActivity(id, button) {
+
+            document.querySelectorAll(".activity-panel").forEach(panel => {
+                panel.classList.remove("active");
+            });
+
+            document.querySelectorAll(".activity-tabs button").forEach(btn => {
+                btn.classList.remove("active");
+            });
+
+            document.getElementById(id).classList.add("active");
+            button.classList.add("active");
+
+        }
+
+
+        // Vocabulary flashcards
+        const words = {{ situation.words | tojson }};
+
+        let currentCard = 0;
+
+        function displayCard() {
+
+            document.getElementById("card-word").textContent =
+                words[currentCard].word;
+
+            document.getElementById("card-meaning").textContent =
+                words[currentCard].meaning;
+
+            document.getElementById("card-counter").textContent =
+                (currentCard + 1) + " / " + words.length;
+
+            document.getElementById("flashcard").classList.remove("flipped");
+
+        }
+
+        function flipCard() {
+            document.getElementById("flashcard").classList.toggle("flipped");
+        }
+
+        function nextCard() {
+            currentCard = (currentCard + 1) % words.length;
+            displayCard();
+        }
+
+        function previousCard() {
+            currentCard = (currentCard - 1 + words.length) % words.length;
+            displayCard();
+        }
+
+        displayCard();
+
+
+        // Quiz
+        const questions = {{ situation.quiz | tojson }};
+
+        let currentQuestion = 0;
+        let score = 0;
+
+        function displayQuestion() {
+
+            const question = questions[currentQuestion];
+
+            let html = `
+                <div class="quiz-question">
+                    <h3>Question ${currentQuestion + 1} of ${questions.length}</h3>
+                    <h2>${question.question}</h2>
+            `;
+
+            question.options.forEach((option, index) => {
+
+                html += `
+                    <label class="quiz-option">
+                        <input type="radio" name="answer" value="${index}">
+                        ${option}
+                    </label>
+                `;
+
+            });
+
+            html += "</div>";
+
+            document.getElementById("quiz-container").innerHTML = html;
+
+            document.getElementById("next-question").textContent =
+                currentQuestion === questions.length - 1
+                ? "Finish Quiz"
+                : "Next Question";
+
+        }
+
+        function nextQuestion() {
+
+            const selected = document.querySelector(
+                'input[name="answer"]:checked'
+            );
+
+            if (!selected) {
+                alert("Please select an answer first!");
+                return;
+            }
+
+            if (Number(selected.value) === questions[currentQuestion].answer) {
+                score++;
+            }
+
+            currentQuestion++;
+
+            if (currentQuestion < questions.length) {
+
+                displayQuestion();
+
+            } else {
+
+                document.getElementById("quiz-container").innerHTML = "";
+
+                completeActivity("Quiz");
+
+                document.getElementById("next-question").style.display = "none";
+
+                document.getElementById("quiz-result").textContent =
+                    "You scored " + score + " out of " + questions.length + "!";
+
+            }
+
+        }
+
+        displayQuestion();
+
+    </script>
 
 </body>
 </html>

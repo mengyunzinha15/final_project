@@ -1,0 +1,170 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Progress | Bloomly</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .progress-page {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .progress-garden {
+            max-width: 750px;
+            margin: 35px auto;
+            padding: 55px 35px;
+            background: #f1f5ed;
+            border: 1px solid #dce6d7;
+            border-radius: 25px;
+            text-align: center;
+        }
+
+        #plant-stage {
+            font-size: 100px;
+            margin: 25px 0;
+        }
+
+        #plant-name {
+            color: #40533e;
+            font-size: 30px;
+        }
+
+        #progress-message {
+            color: #71816d;
+            margin: 20px 0;
+            font-size: 18px;
+        }
+
+        #activity-count {
+            color: #40533e;
+            margin: 35px 0 20px;
+            font-size: 23px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 18px;
+            background: #dce6d7;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        #progress-fill {
+            width: 0%;
+            height: 100%;
+            background: #71866b;
+            border-radius: 20px;
+            transition: width 0.5s ease;
+        }
+
+        #progress-percentage {
+            color: #71816d;
+            font-size: 17px;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <nav class="navbar">
+            <h2 class="logo">Bloomly.</h2>
+            <a href="/" class="back-link">Back to Home</a>
+        </nav>
+    </header>
+
+    <main class="progress-page">
+
+        <p class="subtitle">YOUR LEARNING GARDEN</p>
+
+        <h1>Watch Yourself Grow 🌱</h1>
+
+        <p>Every lesson brings you one step closer to blooming!</p>
+
+        <div class="progress-garden">
+
+            <div id="plant-stage">🌱</div>
+
+            <h2 id="plant-name">Your Seed</h2>
+
+            <p id="progress-message">
+                Keep learning! Your journey is just beginning.
+            </p>
+
+            <h3 id="activity-count">0 activities completed</h3>
+
+            <div class="progress-bar">
+                <div id="progress-fill"></div>
+            </div>
+
+            <p id="progress-percentage">0% complete</p>
+
+        </div>
+
+    </main>
+
+    <footer>
+        <p>Bloomly © 2026 | Learn without boundaries.</p>
+    </footer>
+
+    <script>
+
+        function updateProgress() {
+
+            const completed = JSON.parse(
+                localStorage.getItem("bloomly_completed") || "[]"
+            );
+
+            const total = completed.length;
+
+            let stage = "🌱";
+            let name = "Your Seed";
+            let message = "Keep learning! Your journey is just beginning.";
+
+            let percentage = Math.min((total / 18) * 100, 100);
+
+            if (total >= 18) {
+
+                stage = "🌸";
+                name = "Blooming Flower";
+                message = "Amazing! Your learning garden is blooming!";
+
+            } else if (total >= 5) {
+
+                stage = "🌿";
+                name = "Growing Sprout";
+                message = "Your plant is growing. Keep going!";
+
+            }
+
+            document.getElementById("plant-stage").textContent = stage;
+
+            document.getElementById("plant-name").textContent = name;
+
+            document.getElementById("progress-message").textContent = message;
+
+            document.getElementById("activity-count").textContent =
+                total + " activities completed";
+
+            document.getElementById("progress-fill").style.width =
+                percentage + "%";
+
+            document.getElementById("progress-percentage").textContent =
+                Math.round(percentage) + "% complete";
+
+        }
+
+        updateProgress();
+
+    </script>
+
+</body>
+</html>
